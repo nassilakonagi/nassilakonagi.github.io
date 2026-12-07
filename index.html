@@ -7582,7 +7582,7 @@ window.KAFE = {
     var el = K2.el, $ = K2.$, $$ = K2.$$, kac = K2.kac, m = K2.metin, mk = K2.mk;
     var bolumEl = el.bolum, avluEl = el.avlu;
     if (!bolumEl || !avluEl) return null;
-    var ANAHTAR = 'nassila-gorunum', STIL_ANAHTAR = 'nassila-bstil', STILLER = ['1', '3']; /* 05.12 Jerfi: Kireç ve altın kalktı; Gece sofrası + Dergi */
+    var ANAHTAR = 'nassila-gorunum', STIL_ANAHTAR = 'nassila-bstil', STILLER = ['3']; /* 05.12 Jerfi: Kireç ve altın kalktı; Gece sofrası + Dergi */
 
     var YM = K2.YEDEK_METIN;
     if (YM) {
@@ -7966,6 +7966,7 @@ window.KAFE = {
 
     /* ================= demo çubuğu: "Bölüm stili: 1 · 2 · 3" ================= */
     function stilSecHtml() {
+      if (STILLER.length < 2) return ''; /* tek stilli sürüm */
       return '<div class="demo-satir"><span class="demo-et">' + mk('sahne.stilEt') + '</span>' +
         '<div class="demo-grup" role="group" aria-label="' + kac(m('sahne.stilEt')) + '">' +
         STILLER.map(function (s) {
