@@ -3587,9 +3587,9 @@ html.cubuk-opak .ust-tum { background: #e07a2f; color: #fff; }
 .avlu-dugmeler { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .menuye--tum { background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #tum { background: #f7f1e7; }
-#tum .tum-atla { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: rgba(247, 241, 231, .96); border-bottom: 1px solid rgba(60, 40, 20, .1); scrollbar-width: none; }
+#tum .tum-atla { position: sticky; top: var(--tum-ust-h, 132px); z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: rgba(247, 241, 231, .96); border-bottom: 1px solid rgba(60, 40, 20, .1); scrollbar-width: none; }
 #tum .tum-atla::-webkit-scrollbar { display: none; }
-#tum .tum-atla a { flex: none; padding: 8px 14px; border-radius: 999px; background: #fff; color: #3b2a1e; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 1px 0 rgba(60, 40, 20, .12); }
+#tum .tum-atla a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; color: #3b2a1e; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 1px 0 rgba(60, 40, 20, .12); }
 #tum .tum-bolum h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; margin: 26px 16px 8px; color: #2a1d14; }
 #tum .urun-liste { margin: 0 12px; background: #fff; border-radius: 18px; box-shadow: 0 10px 28px -20px rgba(60, 40, 20, .5); overflow: hidden; }
 #tum .urun { align-items: center; gap: 14px; padding: 12px 14px; min-height: 76px; }
@@ -3599,6 +3599,86 @@ html.cubuk-opak .ust-tum { background: #e07a2f; color: #fff; }
 #tum .urun-aciklama { -webkit-line-clamp: 1; }
 #tum .urun-sag .fiyat { font-weight: 700; color: #b4532a; font-size: 16px; }
 #tum .urun-oge + .urun-oge { border-top: 1px solid rgba(60, 40, 20, .08); }
+/* 15.12: Tüm menü akşam da açık renk kalır; yazı renkleri de açık zemine göre (akşam kalori/açıklama okunmuyordu). Alt boşluk: Masam rozeti son fiyatı kapatmasın. */
+#tum { --zemin: #f7f1e7; --zemin-2: #ece4d7; --yuzey: #fffdf9; --yazi: #3b2a1e; --yazi-2: #706257; --cizgi: rgba(59, 42, 30, .14); --vurgu-yazi: #a24c14; color-scheme: light; color: var(--yazi); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+</style>
+<style>
+/* Masam listesi: rozet, onay yazısı, alttan açılan liste, "Garsona göster" büyük ekran. Renkler sitenin kendi değişkenleri. */
+.masam-rozet {
+  position: fixed; z-index: 45;
+  right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 600 15px/1 var(--sans); color: #fff; background: var(--ceviz);
+  box-shadow: 0 0 0 1px rgba(214, 178, 110, .55), 0 12px 26px -10px rgba(0, 0, 0, .6);
+  cursor: pointer;
+}
+.masam-rozet[hidden] { display: none; }
+.masam-rozet b { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; color: var(--ceviz); background: #e2bc70; }
+.mr-ikon { width: 20px; height: 20px; border: 2px solid #e2bc70; border-radius: 50% 50% 4px 4px; }
+.masam-rozet.zipla { animation: mrZipla .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes mrZipla { 40% { transform: scale(1.12); } }
+
+.masam-onay {
+  position: fixed; z-index: 75; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px));
+  width: max-content; max-width: calc(100vw - 32px); text-align: center; padding: 12px 18px; border-radius: 999px;
+  font: 500 14px/1.3 var(--sans); color: #fff; background: rgba(27, 20, 16, .92);
+  box-shadow: 0 0 0 1px rgba(214, 178, 110, .4);
+  transform: translate3d(-50%, -14px, 0); opacity: 0; pointer-events: none;
+  transition: transform .32s ease, opacity .32s ease;
+}
+.masam-onay.gorun { transform: translate3d(-50%, 0, 0); opacity: 1; }
+
+.masam-ekle span { font-size: 18px; line-height: 1; color: var(--vurgu-yazi); }
+
+.masam-kat { position: fixed; inset: 0; z-index: 60; }
+.masam-kat[hidden] { display: none; }
+.mk-arka { touch-action: none; position: absolute; inset: 0; background: rgba(20, 12, 6, .52); opacity: 0; transition: opacity .38s ease; }
+.mk-kutu {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto;
+  width: 100%; max-width: var(--sutun, 520px); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+  color: var(--yazi); background: var(--zemin); border-radius: 22px 22px 0 0;
+  padding: 26px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 40px -14px rgba(0, 0, 0, .5);
+  transform: translate3d(0, 105%, 0); transition: transform .38s cubic-bezier(.2, .8, .2, 1);
+}
+.masam-kat.acik .mk-arka { opacity: 1; }
+.masam-kat.acik .mk-kutu { transform: translate3d(0, 0, 0); }
+.mk-tutamak { position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--cizgi); }
+.mk-baslik { margin: 0; font: 600 34px/1 var(--serif); }
+.mk-alt, .mk-bos { margin: 6px 0 14px; font-size: 14px; color: var(--yazi-2); }
+.mk-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi); }
+.mk-satir { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
+.mk-ad { flex: 1; font: 600 20px/1.15 var(--serif); }
+.mk-ad small { display: block; margin-top: 4px; font: 500 14px/1 var(--sans); color: var(--vurgu-yazi); }
+.mk-adet { display: flex; align-items: center; gap: 4px; }
+.mk-adet b { min-width: 26px; text-align: center; font-size: 17px; }
+.mk-adet button {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  font: 500 22px/1 var(--sans); color: var(--yazi); background: transparent;
+  box-shadow: inset 0 0 0 1px var(--cizgi); cursor: pointer;
+}
+.mk-toplam { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; font-size: 15px; }
+.mk-toplam b { font: 700 21px/1.15 var(--sans); text-align: right; }
+.mk-not { margin: 8px 0 18px; font-size: 12.5px; line-height: 1.45; color: var(--yazi-2); }
+.mk-genis { width: 100%; }
+.mk-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.mk-iki .ikincil { font-size: 14px; padding: 0 10px; }
+
+/* Garsona göster: ışık açık, yazı büyük */
+.masam-kat.buyuk .mk-kutu { max-height: 100dvh; height: 100dvh; border-radius: 0; color: #15110d; background: #fffdf9; padding-top: calc(30px + env(safe-area-inset-top, 0px)); }
+.masam-kat.buyuk .mk-tutamak { display: none; }
+.mb-baslik { margin: 0 0 18px; font: 600 40px/1 var(--serif); color: #15110d; }
+.mb-liste { list-style: none; margin: 0; padding: 0; }
+.mb-liste li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(21, 17, 13, .14); font: 600 30px/1.15 var(--sans); }
+.mb-n { min-width: 64px; color: #b5561a; }
+.mb-top { margin: 18px 0 22px; font: 500 18px/1.35 var(--sans); color: #5a5149; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-arka, .mk-kutu, .masam-onay { transition: none; }
+  .masam-rozet.zipla { animation: none; }
+}
 
 </style>
 </head>
@@ -6864,7 +6944,10 @@ window.KAFE = {
         '<nav class="tum-atla" aria-label="Bölümler">' + K2.urunluBolumler().map(function (b) { return '<a href="#tb-' + kac(b.id) + '" data-atla="tb-' + kac(b.id) + '">' + kac(b.ad) + '</a>'; }).join('') + '</nav>' +
         '<div class="tum-govde" id="tumGovde"></div>';
       k.setAttribute('aria-labelledby', 'tBaslik');
-      k.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-atla]'); if (!a) return; e.preventDefault(); var h = document.getElementById(a.getAttribute('data-atla')); if (h) { var ust = (k.querySelector('.tum-ust') || {}).offsetHeight || 0; window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - ust - 52, behavior: 'smooth' }); } });
+      /* 15.12: bölüm çipleri üst çubuğun hemen altında sabit kalsın */
+      var ustEl = k.querySelector('.tum-ust');
+      if (ustEl && 'ResizeObserver' in window) new ResizeObserver(function () { if (ustEl.offsetHeight) k.style.setProperty('--tum-ust-h', ustEl.offsetHeight + 'px'); }).observe(ustEl);
+      k.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-atla]'); if (!a) return; e.preventDefault(); var h = document.getElementById(a.getAttribute('data-atla')); if (h) { var ust = (k.querySelector('.tum-ust') || {}).offsetHeight || 0; window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - ust - ((k.querySelector('.tum-atla') || {}).offsetHeight || 52) - 12, behavior: 'smooth' }); } });
       govde('');
     }
     function odak() { odakla($('.geri-dugme', tEl) || tEl); }
@@ -8112,6 +8195,147 @@ window.KAFE = {
     };
   });
 })();
+
+</script>
+<script>
+/* Masam: misafirin beğendiği ürünleri yazdığı küçük liste (SİPARİŞ DEĞİL; hiçbir yere gönderilmez).
+   Ürün paneline "Masama ekle" düğmesi koyar; sağ altta rozet, alttan açılan liste, "Garsona göster" büyük yazı ekranı. Liste yalnız bu telefonda (localStorage), 12 saat sonra boşalır. */
+(function (w, d) {
+  'use strict';
+  var K2 = w.Konak2; if (!K2) return;
+  var ANAHTAR = 'nassila-masam', OMUR = 12 * 3600 * 1000;
+  var az = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function kac(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tl(n) { return Math.round(n).toLocaleString('tr-TR') + ' ₺'; }
+  function urun(id) { var L = K2.urunler(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+
+  function oku() {
+    try {
+      var v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
+      if (!v || !v.t || Date.now() - v.t > OMUR) return [];
+      return (v.k || []).filter(function (s) { return urun(s.id) && s.n > 0; });
+    } catch (e) { return []; }
+  }
+  var kalem = oku();
+  function yaz() { try { localStorage.setItem(ANAHTAR, JSON.stringify({ t: Date.now(), k: kalem })); } catch (e) {} rozetGuncelle(); }
+  function adet() { return kalem.reduce(function (a, s) { return a + s.n; }, 0); }
+  function ekle(id) { var s = kalem.filter(function (x) { return x.id === id; })[0]; if (s) s.n++; else kalem.push({ id: id, n: 1 }); yaz(); }
+
+  /* ---- rozet ---- */
+  var rozet = d.createElement('button');
+  rozet.type = 'button'; rozet.className = 'masam-rozet'; rozet.hidden = true;
+  d.body.appendChild(rozet);
+  function rozetGuncelle() {
+    var n = adet();
+    rozet.hidden = n === 0;
+    rozet.innerHTML = '<span class="mr-ikon" aria-hidden="true"></span><b>' + n + '</b>';
+    rozet.setAttribute('aria-label', 'Masam, ' + n + ' ürün');
+  }
+  rozet.addEventListener('click', function () { ac(); });
+
+  /* ---- onay yazısı ---- */
+  var onay = d.createElement('div'); onay.className = 'masam-onay'; onay.setAttribute('role', 'status'); d.body.appendChild(onay);
+  var onayZ;
+  function onayGoster(ad) {
+    onay.textContent = ad + ' masana eklendi';
+    onay.classList.add('gorun'); clearTimeout(onayZ);
+    onayZ = setTimeout(function () { onay.classList.remove('gorun'); }, 1800);
+    if (!az) { rozet.classList.remove('zipla'); void rozet.offsetWidth; rozet.classList.add('zipla'); }
+  }
+
+  /* ---- ürün paneline düğme ---- */
+  var panel = d.getElementById('panel');
+  function dugmeKoy() {
+    var yer = panel && panel.querySelector('.p-dugmeler');
+    if (!yer || yer.querySelector('.masam-ekle')) return;
+    var id = (K2.simdiki() || {}).urun, u = urun(id); if (!u) return;
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'ikincil masam-ekle';
+    b.innerHTML = '<span aria-hidden="true">＋</span> Masama ekle';
+    b.addEventListener('click', function () { ekle(u.id); onayGoster(u.ad); });
+    yer.insertBefore(b, yer.firstChild);
+  }
+  if (panel) new MutationObserver(dugmeKoy).observe(panel, { childList: true, subtree: true });
+
+  /* ---- liste penceresi ---- */
+  var kat = d.createElement('div'); kat.className = 'masam-kat'; kat.hidden = true;
+  kat.innerHTML = '<div class="mk-arka" data-m="kapat"></div><div class="mk-kutu" role="dialog" aria-modal="true" aria-labelledby="mkB"><span class="mk-tutamak" aria-hidden="true"></span><div class="mk-ic"></div></div>';
+  d.body.appendChild(kat);
+  var ic = kat.querySelector('.mk-ic'), buyuk = false, silOnay = false;
+
+  function ciz() {
+    if (!kalem.length) { ic.innerHTML = '<h2 id="mkB" class="mk-baslik">Masam</h2><p class="mk-bos">Listen boş. Beğendiğin üründe “Masama ekle”ye dokun.</p><button type="button" class="ikincil mk-genis" data-m="kapat">Kapat</button>'; return; }
+    var top = 0, eksik = 0, h = '';
+    kalem.forEach(function (s) {
+      var u = urun(s.id), f = typeof u.fiyat === 'number' ? u.fiyat : null;
+      if (f == null) eksik++; else top += f * s.n;
+      h += buyuk
+        ? '<li><span class="mb-n">' + s.n + ' ×</span><span class="mb-ad">' + kac(u.ad) + '</span></li>'
+        : '<li class="mk-satir"><div class="mk-ad">' + kac(u.ad) + '<small>' + (f == null ? 'fiyatı sorulacak' : tl(f * s.n)) + '</small></div>' +
+          '<div class="mk-adet"><button type="button" data-m="eksi" data-id="' + kac(s.id) + '" aria-label="' + kac(u.ad) + ' bir azalt">−</button><b>' + s.n + '</b>' +
+          '<button type="button" data-m="arti" data-id="' + kac(s.id) + '" aria-label="' + kac(u.ad) + ' bir artır">+</button></div></li>';
+    });
+    var topYazi = tl(top) + (eksik ? ' + ' + eksik + ' ürünün fiyatı sorulacak' : '');
+    if (buyuk) {
+      ic.innerHTML = '<h2 id="mkB" class="mb-baslik">Seçtiklerim</h2><ul class="mb-liste">' + h + '</ul>' +
+        '<p class="mb-top">Tahmini: ' + topYazi + '</p><button type="button" class="birincil mk-genis" data-m="geri">Listeye dön</button>';
+      return;
+    }
+    ic.innerHTML = '<h2 id="mkB" class="mk-baslik">Masam</h2><p class="mk-alt">Bu bir sipariş değil; yalnız senin listen.</p>' +
+      '<ul class="mk-liste">' + h + '</ul>' +
+      '<div class="mk-toplam"><span>Tahmini toplam</span><b>' + topYazi + '</b></div>' +
+      '<p class="mk-not">Fiyatlar örnektir; güncel fiyat için garsonunuza danışın. Servis ve ikramlar hesaba göre değişebilir.</p>' +
+      '<button type="button" class="birincil mk-genis" data-m="goster">Garsona göster</button>' +
+      '<div class="mk-iki"><button type="button" class="ikincil" data-m="temizle">' + (silOnay ? 'Emin misin? Evet, temizle' : 'Listeyi temizle') + '</button>' +
+      '<button type="button" class="ikincil" data-m="kapat">Kapat</button></div>';
+  }
+
+  /* telefonun geri tuşu yalnız listeyi kapatsın: adres değişmeden geçmişe bir adım eklenir */
+  function bizimAdim() { try { return !!(w.history.state && w.history.state.masam); } catch (e) { return false; } }
+  function ac() {
+    if (!kat.hidden) return;
+    try { var st = w.history.state || {}; w.history.pushState({ konak2: true, derinlik: (st.derinlik || 0) + 1, kokAvlu: !!st.kokAvlu, masam: true }, '', w.location.href); } catch (e) {}
+    buyuk = false; silOnay = false; ciz();
+    kat.hidden = false; kat.classList.remove('buyuk');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { kat.classList.add('acik'); }); });
+    var b = ic.querySelector('button'); if (b) b.focus({ preventScroll: true });
+  }
+  function kapat() { if (bizimAdim()) w.history.back(); else gizle(); }
+  w.addEventListener('popstate', function () { if (!kat.hidden && !bizimAdim()) gizle(); });
+  function gizle() {
+    if (!kat.classList.contains('acik')) return;
+    kat.classList.remove('acik');
+    setTimeout(function () { kat.hidden = true; kat.classList.remove('buyuk'); }, az ? 0 : 380);
+    if (!rozet.hidden) rozet.focus({ preventScroll: true });
+  }
+  kat.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    var m = b.getAttribute('data-m'), id = b.getAttribute('data-id');
+    if (m === 'kapat') return kapat();
+    if (m === 'goster') { buyuk = true; kat.classList.add('buyuk'); return ciz(); }
+    if (m === 'geri') { buyuk = false; kat.classList.remove('buyuk'); return ciz(); }
+    if (m === 'temizle') { if (!silOnay) { silOnay = true; return ciz(); } kalem = []; yaz(); return kapat(); }
+    silOnay = false;
+    kalem.forEach(function (s) { if (s.id === id) s.n += m === 'arti' ? 1 : -1; });
+    kalem = kalem.filter(function (s) { return s.n > 0; });
+    yaz(); ciz();
+    if (!kalem.length) return kapat();
+    var y = Array.prototype.filter.call(ic.querySelectorAll('[data-m="' + m + '"]'), function (x) { return x.getAttribute('data-id') === id; })[0] || ic.querySelector('button');
+    if (y) y.focus({ preventScroll: true });
+  });
+  d.addEventListener('keydown', function (e) {
+    if (kat.hidden) return;
+    if (e.key === 'Escape') return kapat();
+    if (e.key !== 'Tab') return;
+    var L = ic.querySelectorAll('button'), ilk = L[0], son = L[L.length - 1];
+    if (e.shiftKey && d.activeElement === ilk) { e.preventDefault(); son.focus(); }
+    else if (!e.shiftKey && d.activeElement === son) { e.preventDefault(); ilk.focus(); }
+  });
+
+  rozetGuncelle();
+  K2.masam = { ac: ac, ekle: ekle };
+})(window, document);
 
 </script>
 </body>
